@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tableau de Bord - Assurance Auto Ouarzazate</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome pour les icônes -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #f39c12;
+            --danger-color: #e74c3c;
+        }
+
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            padding: 20px 0;
+        }
+
+        .header {
+            background: white;
+            padding: 30px;
+            border-radius: 15px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+            margin-bottom: 30px;
+        }
+
+        .header h1 {
+            color: var(--primary-color);
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            color: #7f8c8d;
+            margin: 0;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            transition: transform 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card {
+            padding: 25px;
+            text-align: center;
+            background: white;
+        }
+
+        .stat-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .stat-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .filter-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            margin-bottom: 30px;
+        }
+
+        .table-wrapper {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+        }
+
+        thead {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        thead th {
+            padding: 15px;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        tbody tr {
+            border-bottom: 1px solid #ecf0f1;
+            transition: background-color 0.3s ease;
+        }
+
+        tbody tr:hover {
+            background-color: #f8f9fa;
+        }
+
+        tbody td {
+            padding: 12px 15px;
+        }
+
+        .badge {
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+        }
+
+        .status-premium {
+            background-color: #f39c12;
+            color: white;
+        }
+
+        .status-vip {
+            background-color: #e74c3c;
+            color: white;
+        }
+
+        /* Animation pour les cartes de statistiques */
+        @keyframes fadeInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .stat-card {
+            animation: fadeInUp 0.6s ease;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stat-value {
+                font-size: 2rem;
+            }
+        }
+
+        /* Styles pour les répartitions */
+        .repartition-item {
+            text-align: center;
+            flex: 1;
+            margin: 0 10px;
+        }
+
+        .repartition-badge {
+            display: inline-block;
+            padding: 10px 25px;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 15px;
+            text-transform: capitalize;
+        }
+
+        .badge-tiers {
+            background: linear-gradient(135deg, #11998e 0%, #38ef7d 100%);
+        }
+
+        .badge-tiers-plus {
+            background: linear-gradient(135deg, #f7971e 0%, #ffd200 100%);
+        }
+
+        .badge-tous-risques {
+            background: linear-gradient(135deg, #eb3349 0%, #f45c43 100%);
+        }
+
+        .repartition-count {
+            font-size: 2.5rem;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 5px;
+        }
+
+        .repartition-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+        }
+
+        .vehicle-icon {
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .vehicle-icon.voiture {
+            color: #3498db;
+        }
+
+        .vehicle-icon.moto {
+            color: #e74c3c;
+        }
+
+        .vehicle-icon.camion {
+            color: #2ecc71;
+        }
+
+        .vehicle-label {
+            color: #7f8c8d;
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header text-center">
+            <h1><i class="fas fa-car"></i> Tableau de Bord Assurance Auto</h1>
+            <p>Assurance Auto Ouarzazate - Gestion et Analyse des Contrats</p>
+        </div>
+
+        <!-- Indicateurs Clés -->
+        <div id="statsSection">
+            <h3 class="text-white mb-4"><i class="fas fa-chart-line"></i> Indicateurs Clés</h3>
+            <div class="row" id="statsContainer">
+                <!-- Les statistiques seront générées dynamiquement -->
+            </div>
+        </div>
+
+        <!-- Répartitions -->
+        <div class="row mb-4">
+            <div class="col-md-6 mb-4">
+                <div class="card" style="background: white; padding: 25px;">
+                    <h5 class="mb-4"><i class="fas fa-chart-pie"></i> Répartition par type d'assurance</h5>
+                    <div id="repartitionAssurance" class="d-flex justify-content-around align-items-end" style="min-height: 200px;">
+                        <!-- Données générées dynamiquement -->
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-6 mb-4">
+                <div class="card" style="background: white; padding: 25px;">
+                    <h5 class="mb-4"><i class="fas fa-car"></i> Répartition par type de véhicule</h5>
+                    <div id="repartitionVehicule" class="d-flex justify-content-around align-items-end" style="min-height: 200px;">
+                        <!-- Données générées dynamiquement -->
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Section Filtres -->
+        <div class="filter-section" id="filterSection">
+            <h4 class="mb-4"><i class="fas fa-filter"></i> Filtres</h4>
+            <div class="row">
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Ville</label>
+                    <select class="form-select" id="filterVille">
+                        <option value="">Toutes les villes</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Type d'Assurance</label>
+                    <select class="form-select" id="filterAssurance">
+                        <option value="">Tous les types</option>
+                    </select>
+                </div>
+                <div class="col-md-4 mb-3">
+                    <label class="form-label fw-bold">Type de Véhicule</label>
+                    <select class="form-select" id="filterVehicule">
+                        <option value="">Tous les véhicules</option>
+                    </select>
+                </div>
+            </div>
+            <div class="text-end">
+                <button class="btn btn-secondary" id="resetFilters">
+                    <i class="fas fa-redo"></i> Réinitialiser
+                </button>
+            </div>
+        </div>
+
+        <!-- Tableau des Contrats -->
+        <div class="table-wrapper" id="tableSection">
+            <h4 class="mb-4"><i class="fas fa-table"></i> Liste des Contrats</h4>
+            <div class="table-responsive">
+                <table class="table table-hover" id="contratsTable">
+                    <thead>
+                        <tr>
+                            <th>ID</th>
+                            <th>Client</th>
+                            <th>Ville</th>
+                            <th>Véhicule</th>
+                            <th>Type Assurance</th>
+                            <th>Valeur Véhicule</th>
+                            <th>Prime Totale</th>
+                            <th>Statut</th>
+                            <th>Date</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableBody">
+                        <!-- Les données seront insérées ici -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- jQuery -->
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // Données intégrées depuis le fichier Excel
+        const allData = [{"ID_Client":1,"Nom":"El Amrani","Prénom":"Youssef","CIN":"AB00001","Ville":"Ouarzazate","Type_Vehicule":"Moto","Marque":"Renault","Année_Vehicule":2011,"Valeur_Vehicule":93000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-02","Durée":12,"Prime_Base":1560,"Taux_Risque":0.05,"Montant_Risque":4650,"Prime_Totale":6210,"Statut_Client":"VIP","classment":36},{"ID_Client":2,"Nom":"Ait Lahcen","Prénom":"Fatima","CIN":"AB00002","Ville":"Ouarzazate","Type_Vehicule":"Camion","Marque":"Toyota","Année_Vehicule":2012,"Valeur_Vehicule":96000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-03","Durée":12,"Prime_Base":1620,"Taux_Risque":0.06,"Montant_Risque":5760,"Prime_Totale":7380,"Statut_Client":"VIP","classment":31},{"ID_Client":3,"Nom":"Benali","Prénom":"Ahmed","CIN":"AB00003","Ville":"Marrakech","Type_Vehicule":"Voiture","Marque":"Hyundai","Année_Vehicule":2013,"Valeur_Vehicule":99000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-04","Durée":12,"Prime_Base":1680,"Taux_Risque":0.03,"Montant_Risque":2970,"Prime_Totale":4650,"Statut_Client":"Premium","classment":38},{"ID_Client":4,"Nom":"El Idrissi","Prénom":"Salma","CIN":"AB00004","Ville":"Rabat","Type_Vehicule":"Moto","Marque":"Ford","Année_Vehicule":2014,"Valeur_Vehicule":102000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-05","Durée":12,"Prime_Base":1740,"Taux_Risque":0.05,"Montant_Risque":5100,"Prime_Totale":6840,"Statut_Client":"VIP","classment":33},{"ID_Client":5,"Nom":"Chraibi","Prénom":"Mohamed","CIN":"AB00005","Ville":"Casablanca","Type_Vehicule":"Camion","Marque":"Peugeot","Année_Vehicule":2015,"Valeur_Vehicule":105000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-06","Durée":12,"Prime_Base":1800,"Taux_Risque":0.06,"Montant_Risque":6300,"Prime_Totale":8100,"Statut_Client":"VIP","classment":27},{"ID_Client":6,"Nom":"Tahiri","Prénom":"Khadija","CIN":"AB00006","Ville":"Agadir","Type_Vehicule":"Voiture","Marque":"Dacia","Année_Vehicule":2016,"Valeur_Vehicule":108000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-07","Durée":12,"Prime_Base":1860,"Taux_Risque":0.03,"Montant_Risque":3240,"Prime_Totale":5100,"Statut_Client":"VIP","classment":35},{"ID_Client":7,"Nom":"Bennani","Prénom":"Omar","CIN":"AB00007","Ville":"Marrakech","Type_Vehicule":"Moto","Marque":"Renault","Année_Vehicule":2017,"Valeur_Vehicule":111000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-08","Durée":12,"Prime_Base":1920,"Taux_Risque":0.05,"Montant_Risque":5550,"Prime_Totale":7470,"Statut_Client":"VIP","classment":29},{"ID_Client":8,"Nom":"El Fassi","Prénom":"Imane","CIN":"AB00008","Ville":"Fes","Type_Vehicule":"Camion","Marque":"Toyota","Année_Vehicule":2018,"Valeur_Vehicule":114000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-09","Durée":12,"Prime_Base":1980,"Taux_Risque":0.06,"Montant_Risque":6840,"Prime_Totale":8820,"Statut_Client":"VIP","classment":23},{"ID_Client":9,"Nom":"Alaoui","Prénom":"Hassan","CIN":"AB00009","Ville":"Rabat","Type_Vehicule":"Voiture","Marque":"Hyundai","Année_Vehicule":2019,"Valeur_Vehicule":117000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-10","Durée":12,"Prime_Base":2040,"Taux_Risque":0.03,"Montant_Risque":3510,"Prime_Totale":5550,"Statut_Client":"VIP","classment":32},{"ID_Client":10,"Nom":"Zerouali","Prénom":"Nadia","CIN":"AB00010","Ville":"Agadir","Type_Vehicule":"Moto","Marque":"Ford","Année_Vehicule":2020,"Valeur_Vehicule":120000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-11","Durée":12,"Prime_Base":2100,"Taux_Risque":0.05,"Montant_Risque":6000,"Prime_Totale":8100,"Statut_Client":"VIP","classment":26},{"ID_Client":11,"Nom":"Skalli","Prénom":"Abdelilah","CIN":"AB00011","Ville":"Casablanca","Type_Vehicule":"Camion","Marque":"Peugeot","Année_Vehicule":2021,"Valeur_Vehicule":123000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-12","Durée":12,"Prime_Base":2160,"Taux_Risque":0.06,"Montant_Risque":7380,"Prime_Totale":9540,"Statut_Client":"VIP","classment":20},{"ID_Client":12,"Nom":"Raji","Prénom":"Siham","CIN":"AB00012","Ville":"Marrakech","Type_Vehicule":"Voiture","Marque":"Dacia","Année_Vehicule":2022,"Valeur_Vehicule":126000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-13","Durée":12,"Prime_Base":2220,"Taux_Risque":0.03,"Montant_Risque":3780,"Prime_Totale":6000,"Statut_Client":"VIP","classment":29},{"ID_Client":13,"Nom":"Ouahbi","Prénom":"Anas","CIN":"AB00013","Ville":"Ouarzazate","Type_Vehicule":"Moto","Marque":"Renault","Année_Vehicule":2023,"Valeur_Vehicule":129000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-14","Durée":12,"Prime_Base":2280,"Taux_Risque":0.05,"Montant_Risque":6450,"Prime_Totale":8730,"Statut_Client":"VIP","classment":22},{"ID_Client":14,"Nom":"Amine","Prénom":"Soukaina","CIN":"AB00014","Ville":"Agadir","Type_Vehicule":"Camion","Marque":"Toyota","Année_Vehicule":2010,"Valeur_Vehicule":132000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-15","Durée":12,"Prime_Base":2340,"Taux_Risque":0.06,"Montant_Risque":7920,"Prime_Totale":10260,"Statut_Client":"VIP","classment":16},{"ID_Client":15,"Nom":"Mouline","Prénom":"Rachid","CIN":"AB00015","Ville":"Casablanca","Type_Vehicule":"Voiture","Marque":"Hyundai","Année_Vehicule":2011,"Valeur_Vehicule":135000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-16","Durée":12,"Prime_Base":2400,"Taux_Risque":0.03,"Montant_Risque":4050,"Prime_Totale":6450,"Statut_Client":"VIP","classment":26},{"ID_Client":16,"Nom":"Lahlou","Prénom":"Sara","CIN":"AB00016","Ville":"Rabat","Type_Vehicule":"Moto","Marque":"Ford","Année_Vehicule":2012,"Valeur_Vehicule":138000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-17","Durée":12,"Prime_Base":2460,"Taux_Risque":0.05,"Montant_Risque":6900,"Prime_Totale":9360,"Statut_Client":"VIP","classment":19},{"ID_Client":17,"Nom":"Kabbaj","Prénom":"Yassine","CIN":"AB00017","Ville":"Marrakech","Type_Vehicule":"Camion","Marque":"Peugeot","Année_Vehicule":2013,"Valeur_Vehicule":141000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-18","Durée":12,"Prime_Base":2520,"Taux_Risque":0.06,"Montant_Risque":8460,"Prime_Totale":10980,"Statut_Client":"VIP","classment":14},{"ID_Client":18,"Nom":"Bouzidi","Prénom":"Amina","CIN":"AB00018","Ville":"Ouarzazate","Type_Vehicule":"Voiture","Marque":"Dacia","Année_Vehicule":2014,"Valeur_Vehicule":144000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-19","Durée":12,"Prime_Base":2580,"Taux_Risque":0.03,"Montant_Risque":4320,"Prime_Totale":6900,"Statut_Client":"VIP","classment":23},{"ID_Client":19,"Nom":"El Mansouri","Prénom":"Karim","CIN":"AB00019","Ville":"Agadir","Type_Vehicule":"Moto","Marque":"Renault","Année_Vehicule":2015,"Valeur_Vehicule":147000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-20","Durée":12,"Prime_Base":2640,"Taux_Risque":0.05,"Montant_Risque":7350,"Prime_Totale":9990,"Statut_Client":"VIP","classment":16},{"ID_Client":20,"Nom":"Haddad","Prénom":"Latifa","CIN":"AB00020","Ville":"Casablanca","Type_Vehicule":"Camion","Marque":"Toyota","Année_Vehicule":2016,"Valeur_Vehicule":150000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-21","Durée":12,"Prime_Base":2700,"Taux_Risque":0.06,"Montant_Risque":9000,"Prime_Totale":11700,"Statut_Client":"VIP","classment":12},{"ID_Client":21,"Nom":"Berrada","Prénom":"Ayoub","CIN":"AB00021","Ville":"Rabat","Type_Vehicule":"Voiture","Marque":"Hyundai","Année_Vehicule":2017,"Valeur_Vehicule":153000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-22","Durée":12,"Prime_Base":2760,"Taux_Risque":0.03,"Montant_Risque":4590,"Prime_Totale":7350,"Statut_Client":"VIP","classment":20},{"ID_Client":22,"Nom":"Sbaai","Prénom":"Hanane","CIN":"AB00022","Ville":"Marrakech","Type_Vehicule":"Moto","Marque":"Ford","Année_Vehicule":2018,"Valeur_Vehicule":156000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-23","Durée":12,"Prime_Base":2820,"Taux_Risque":0.05,"Montant_Risque":7800,"Prime_Totale":10620,"Statut_Client":"VIP","classment":13},{"ID_Client":23,"Nom":"Ghazali","Prénom":"Mehdi","CIN":"AB00023","Ville":"Agadir","Type_Vehicule":"Camion","Marque":"Peugeot","Année_Vehicule":2019,"Valeur_Vehicule":159000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-24","Durée":12,"Prime_Base":2880,"Taux_Risque":0.06,"Montant_Risque":9540,"Prime_Totale":12420,"Statut_Client":"VIP","classment":10},{"ID_Client":24,"Nom":"Benkirane","Prénom":"Samir","CIN":"AB00024","Ville":"Rabat","Type_Vehicule":"Voiture","Marque":"Dacia","Année_Vehicule":2020,"Valeur_Vehicule":162000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-25","Durée":12,"Prime_Base":2940,"Taux_Risque":0.03,"Montant_Risque":4860,"Prime_Totale":7800,"Statut_Client":"VIP","classment":17},{"ID_Client":25,"Nom":"El Khatib","Prénom":"Meriem","CIN":"AB00025","Ville":"Casablanca","Type_Vehicule":"Moto","Marque":"Renault","Année_Vehicule":2021,"Valeur_Vehicule":165000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-26","Durée":12,"Prime_Base":3000,"Taux_Risque":0.05,"Montant_Risque":8250,"Prime_Totale":11250,"Statut_Client":"VIP","classment":11},{"ID_Client":26,"Nom":"Azizi","Prénom":"Hamza","CIN":"AB00026","Ville":"Ouarzazate","Type_Vehicule":"Camion","Marque":"Toyota","Année_Vehicule":2022,"Valeur_Vehicule":168000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-27","Durée":12,"Prime_Base":3060,"Taux_Risque":0.06,"Montant_Risque":10080,"Prime_Totale":13140,"Statut_Client":"VIP","classment":7},{"ID_Client":27,"Nom":"Raiss","Prénom":"Nour","CIN":"AB00027","Ville":"Agadir","Type_Vehicule":"Voiture","Marque":"Hyundai","Année_Vehicule":2023,"Valeur_Vehicule":171000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-28","Durée":12,"Prime_Base":3120,"Taux_Risque":0.03,"Montant_Risque":5130,"Prime_Totale":8250,"Statut_Client":"VIP","classment":14},{"ID_Client":28,"Nom":"Fadili","Prénom":"Abdelkader","CIN":"AB00028","Ville":"Marrakech","Type_Vehicule":"Moto","Marque":"Ford","Année_Vehicule":2010,"Valeur_Vehicule":174000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-01","Durée":12,"Prime_Base":3180,"Taux_Risque":0.05,"Montant_Risque":8700,"Prime_Totale":11880,"Statut_Client":"VIP","classment":9},{"ID_Client":29,"Nom":"Kouhen","Prénom":"Lina","CIN":"AB00029","Ville":"Rabat","Type_Vehicule":"Camion","Marque":"Peugeot","Année_Vehicule":2011,"Valeur_Vehicule":177000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-02","Durée":12,"Prime_Base":3240,"Taux_Risque":0.06,"Montant_Risque":10620,"Prime_Totale":13860,"Statut_Client":"VIP","classment":5},{"ID_Client":30,"Nom":"Smires","Prénom":"Younes","CIN":"AB00030","Ville":"Casablanca","Type_Vehicule":"Voiture","Marque":"Dacia","Année_Vehicule":2012,"Valeur_Vehicule":180000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-03","Durée":12,"Prime_Base":3300,"Taux_Risque":0.03,"Montant_Risque":5400,"Prime_Totale":8700,"Statut_Client":"VIP","classment":11},{"ID_Client":31,"Nom":"Bounou","Prénom":"Ikram","CIN":"AB00031","Ville":"Agadir","Type_Vehicule":"Moto","Marque":"Renault","Année_Vehicule":2013,"Valeur_Vehicule":183000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-04","Durée":12,"Prime_Base":3360,"Taux_Risque":0.05,"Montant_Risque":9150,"Prime_Totale":12510,"Statut_Client":"VIP","classment":7},{"ID_Client":32,"Nom":"El Hachimi","Prénom":"Said","CIN":"AB00032","Ville":"Marrakech","Type_Vehicule":"Camion","Marque":"Toyota","Année_Vehicule":2014,"Valeur_Vehicule":186000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-05","Durée":12,"Prime_Base":3420,"Taux_Risque":0.06,"Montant_Risque":11160,"Prime_Totale":14580,"Statut_Client":"VIP","classment":3},{"ID_Client":33,"Nom":"Zayani","Prénom":"Rania","CIN":"AB00033","Ville":"Rabat","Type_Vehicule":"Voiture","Marque":"Hyundai","Année_Vehicule":2015,"Valeur_Vehicule":189000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-06","Durée":12,"Prime_Base":3480,"Taux_Risque":0.03,"Montant_Risque":5670,"Prime_Totale":9150,"Statut_Client":"VIP","classment":8},{"ID_Client":34,"Nom":"Belaid","Prénom":"Yassir","CIN":"AB00034","Ville":"Casablanca","Type_Vehicule":"Moto","Marque":"Ford","Année_Vehicule":2016,"Valeur_Vehicule":192000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-07","Durée":12,"Prime_Base":3540,"Taux_Risque":0.05,"Montant_Risque":9600,"Prime_Totale":13140,"Statut_Client":"VIP","classment":5},{"ID_Client":35,"Nom":"Ouhmid","Prénom":"Malika","CIN":"AB00035","Ville":"Ouarzazate","Type_Vehicule":"Camion","Marque":"Peugeot","Année_Vehicule":2017,"Valeur_Vehicule":195000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-08","Durée":12,"Prime_Base":3600,"Taux_Risque":0.06,"Montant_Risque":11700,"Prime_Totale":15300,"Statut_Client":"VIP","classment":2},{"ID_Client":36,"Nom":"Hami","Prénom":"Reda","CIN":"AB00036","Ville":"Agadir","Type_Vehicule":"Voiture","Marque":"Dacia","Année_Vehicule":2018,"Valeur_Vehicule":198000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-09","Durée":12,"Prime_Base":3660,"Taux_Risque":0.03,"Montant_Risque":5940,"Prime_Totale":9600,"Statut_Client":"VIP","classment":5},{"ID_Client":37,"Nom":"El Mouden","Prénom":"Jamal","CIN":"AB00037","Ville":"Marrakech","Type_Vehicule":"Moto","Marque":"Renault","Année_Vehicule":2019,"Valeur_Vehicule":201000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-10","Durée":12,"Prime_Base":3720,"Taux_Risque":0.05,"Montant_Risque":10050,"Prime_Totale":13770,"Statut_Client":"VIP","classment":3},{"ID_Client":38,"Nom":"Karrouchi","Prénom":"Ilham","CIN":"AB00038","Ville":"Rabat","Type_Vehicule":"Camion","Marque":"Toyota","Année_Vehicule":2020,"Valeur_Vehicule":204000,"Type_Assurance":"Tous Risques","Date_Souscription":"2025-01-11","Durée":12,"Prime_Base":3780,"Taux_Risque":0.06,"Montant_Risque":12240,"Prime_Totale":16020,"Statut_Client":"VIP","classment":1},{"ID_Client":39,"Nom":"Benchekroun","Prénom":"Adil","CIN":"AB00039","Ville":"Casablanca","Type_Vehicule":"Voiture","Marque":"Hyundai","Année_Vehicule":2021,"Valeur_Vehicule":207000,"Type_Assurance":"Tiers","Date_Souscription":"2025-01-12","Durée":12,"Prime_Base":3840,"Taux_Risque":0.03,"Montant_Risque":6210,"Prime_Totale":10050,"Statut_Client":"VIP","classment":2},{"ID_Client":40,"Nom":"Ait Brahim","Prénom":"Naima","CIN":"AB00040","Ville":"Ouarzazate","Type_Vehicule":"Moto","Marque":"Ford","Année_Vehicule":2022,"Valeur_Vehicule":210000,"Type_Assurance":"Tiers+","Date_Souscription":"2025-01-13","Durée":12,"Prime_Base":3900,"Taux_Risque":0.05,"Montant_Risque":10500,"Prime_Totale":14400,"Statut_Client":"VIP","classment":1}];
+        
+        let filteredData = [...allData];
+
+        $(document).ready(function() {
+            // Initialiser l'affichage
+            processData();
+            displayData();
+            populateFilters();
+
+            // Gestion des filtres
+            $('#filterVille, #filterAssurance, #filterVehicule').on('change', function() {
+                applyFilters();
+            });
+
+            // Réinitialiser les filtres
+            $('#resetFilters').on('click', function() {
+                $('#filterVille, #filterAssurance, #filterVehicule').val('');
+                applyFilters();
+            });
+        });
+
+        // Traiter les données et calculer les statistiques
+        function processData() {
+            // Calculer le total des primes
+            const totalPrimes = filteredData.reduce((sum, item) => {
+                return sum + (parseFloat(item.Prime_Totale) || 0);
+            }, 0);
+
+            // Nombre de contrats
+            const totalContrats = filteredData.length;
+
+            // Répartition par type d'assurance
+            const assuranceTypes = {};
+            filteredData.forEach(item => {
+                const type = item.Type_Assurance || 'Non défini';
+                assuranceTypes[type] = (assuranceTypes[type] || 0) + 1;
+            });
+
+            // Répartition par type de véhicule
+            const vehiculeTypes = {};
+            filteredData.forEach(item => {
+                const type = item.Type_Vehicule || 'Non défini';
+                vehiculeTypes[type] = (vehiculeTypes[type] || 0) + 1;
+            });
+
+            // Prime moyenne
+            const primeMoyenne = totalContrats > 0 ? totalPrimes / totalContrats : 0;
+
+            // Valeur totale des véhicules
+            const valeurTotale = filteredData.reduce((sum, item) => {
+                return sum + (parseFloat(item.Valeur_Vehicule) || 0);
+            }, 0);
+
+            // Afficher les statistiques
+            displayStats({
+                totalPrimes: totalPrimes,
+                totalContrats: totalContrats,
+                primeMoyenne: primeMoyenne,
+                valeurTotale: valeurTotale,
+                assuranceTypes: assuranceTypes,
+                vehiculeTypes: vehiculeTypes
+            });
+
+            // Afficher les répartitions
+            displayRepartitions(assuranceTypes, vehiculeTypes);
+        }
+
+        // Afficher les répartitions
+        function displayRepartitions(assuranceTypes, vehiculeTypes) {
+            // Répartition par type d'assurance
+            let assuranceHTML = '';
+            const assuranceOrder = ['Tiers', 'Tiers+', 'Tous Risques'];
+            const assuranceClasses = {
+                'Tiers': 'badge-tiers',
+                'Tiers+': 'badge-tiers-plus',
+                'Tous Risques': 'badge-tous-risques'
+            };
+
+            assuranceOrder.forEach(type => {
+                const count = assuranceTypes[type] || 0;
+                assuranceHTML += `
+                    <div class="repartition-item">
+                        <div class="repartition-badge ${assuranceClasses[type]}">${type}</div>
+                        <div class="repartition-count">${count}</div>
+                        <div class="repartition-label">contrats</div>
+                    </div>
+                `;
+            });
+            $('#repartitionAssurance').html(assuranceHTML);
+
+            // Répartition par type de véhicule
+            let vehiculeHTML = '';
+            const vehiculeOrder = ['Voiture', 'Moto', 'Camion'];
+            const vehiculeIcons = {
+                'Voiture': 'fa-car',
+                'Moto': 'fa-motorcycle',
+                'Camion': 'fa-truck'
+            };
+
+            vehiculeOrder.forEach(type => {
+                const count = vehiculeTypes[type] || 0;
+                vehiculeHTML += `
+                    <div class="repartition-item">
+                        <div class="vehicle-icon ${type.toLowerCase()}">
+                            <i class="fas ${vehiculeIcons[type]}"></i>
+                        </div>
+                        <div class="repartition-count">${count}</div>
+                        <div class="vehicle-label">${type}s</div>
+                    </div>
+                `;
+            });
+            $('#repartitionVehicule').html(vehiculeHTML);
+        }
+
+        // Afficher les statistiques
+        function displayStats(stats) {
+            const statsHTML = `
+                <div class="col-md-3 mb-4">
+                    <div class="card stat-card">
+                        <div class="stat-icon text-primary">
+                            <i class="fas fa-money-bill-wave"></i>
+                        </div>
+                        <div class="stat-value text-primary">${formatMoney(stats.totalPrimes)}</div>
+                        <div class="stat-label">Total des Primes</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card stat-card">
+                        <div class="stat-icon text-success">
+                            <i class="fas fa-file-contract"></i>
+                        </div>
+                        <div class="stat-value text-success">${stats.totalContrats}</div>
+                        <div class="stat-label">Nombre de Contrats</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card stat-card">
+                        <div class="stat-icon text-warning">
+                            <i class="fas fa-calculator"></i>
+                        </div>
+                        <div class="stat-value text-warning">${formatMoney(stats.primeMoyenne)}</div>
+                        <div class="stat-label">Prime Moyenne</div>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="card stat-card">
+                        <div class="stat-icon text-danger">
+                            <i class="fas fa-car"></i>
+                        </div>
+                        <div class="stat-value text-danger">${formatMoney(stats.valeurTotale)}</div>
+                        <div class="stat-label">Valeur Totale Véhicules</div>
+                    </div>
+                </div>
+            `;
+            
+            $('#statsContainer').html(statsHTML);
+        }
+
+        // Afficher les données dans le tableau
+        function displayData() {
+            let tableHTML = '';
+            
+            filteredData.forEach(item => {
+                const statusClass = getStatusClass(item.Statut_Client);
+                tableHTML += `
+                    <tr>
+                        <td><strong>${item.ID_Client || '-'}</strong></td>
+                        <td>${item.Nom || '-'} ${item.Prénom || ''}</td>
+                        <td><i class="fas fa-map-marker-alt text-primary"></i> ${item.Ville || '-'}</td>
+                        <td>${item.Type_Vehicule || '-'} <small class="text-muted">(${item.Marque || '-'})</small></td>
+                        <td><span class="badge bg-info">${item.Type_Assurance || '-'}</span></td>
+                        <td>${formatMoney(item.Valeur_Vehicule || 0)}</td>
+                        <td><strong>${formatMoney(item.Prime_Totale || 0)}</strong></td>
+                        <td><span class="badge ${statusClass}">${item.Statut_Client || '-'}</span></td>
+                        <td><small>${formatDate(item.Date_Souscription)}</small></td>
+                    </tr>
+                `;
+            });
+            
+            $('#tableBody').html(tableHTML || '<tr><td colspan="9" class="text-center text-muted">Aucun contrat trouvé</td></tr>');
+        }
+
+        // Peupler les filtres
+        function populateFilters() {
+            // Récupérer les valeurs uniques
+            const villes = [...new Set(allData.map(item => item.Ville))].filter(v => v).sort();
+            const assurances = [...new Set(allData.map(item => item.Type_Assurance))].filter(v => v).sort();
+            const vehicules = [...new Set(allData.map(item => item.Type_Vehicule))].filter(v => v).sort();
+
+            // Remplir les selects
+            villes.forEach(ville => {
+                $('#filterVille').append(`<option value="${ville}">${ville}</option>`);
+            });
+
+            assurances.forEach(assurance => {
+                $('#filterAssurance').append(`<option value="${assurance}">${assurance}</option>`);
+            });
+
+            vehicules.forEach(vehicule => {
+                $('#filterVehicule').append(`<option value="${vehicule}">${vehicule}</option>`);
+            });
+        }
+
+        // Appliquer les filtres
+        function applyFilters() {
+            const ville = $('#filterVille').val();
+            const assurance = $('#filterAssurance').val();
+            const vehicule = $('#filterVehicule').val();
+
+            filteredData = allData.filter(item => {
+                return (!ville || item.Ville === ville) &&
+                       (!assurance || item.Type_Assurance === assurance) &&
+                       (!vehicule || item.Type_Vehicule === vehicule);
+            });
+
+            processData();
+            displayData();
+        }
+
+        // Fonctions utilitaires
+        function formatMoney(value) {
+            return new Intl.NumberFormat('fr-MA', {
+                style: 'currency',
+                currency: 'MAD',
+                minimumFractionDigits: 0,
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+
+        function formatDate(dateStr) {
+            if (!dateStr) return '-';
+            const date = new Date(dateStr);
+            return date.toLocaleDateString('fr-FR');
+        }
+
+        function getStatusClass(statut) {
+            if (statut === 'Premium') return 'status-premium';
+            if (statut === 'VIP') return 'status-vip';
+            return 'bg-secondary';
+        }
+    </script>
+</body>
+</html>
